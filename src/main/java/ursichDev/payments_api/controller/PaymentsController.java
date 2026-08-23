@@ -28,7 +28,10 @@ public class PaymentsController {
     }
 
     @PostMapping()
-    public ResponseEntity<Payments> createPayments(@RequestBody PaymentsRequestDTO input){
+    public ResponseEntity<Payments> createPayments(
+            @RequestBody PaymentsRequestDTO input,
+            @RequestHeader("idempotency-key") String idempotencyKey
+    ){
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(paymentsService.createPayments(input));
     }

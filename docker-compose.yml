@@ -18,6 +18,21 @@ services:
       timeout: 5s
       retries: 10
 
+  payments-redis:
+    image: redis:7-alpine
+    container_name: payments-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - payments-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   app:
     build: .
     container_name: payments-api
@@ -27,11 +42,17 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://payments-postgres:5432/payments
       SPRING_DATASOURCE_USERNAME: payments
       SPRING_DATASOURCE_PASSWORD: payments
+      # Configuração do Redis para cache
+      SPRING_DATA_REDIS_HOST: payments-redis
+      SPRING_DATA_REDIS_PORT: 6379
     ports:
       - "8080:8080"
     depends_on:
       payments-postgres:
         condition: service_healthy
+      payments-redis:
+        condition: service_healthy
 
 volumes:
   payments-pgdata:
+  payments-redis-data:
